@@ -1,10 +1,12 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl
 
+
+class SiteCreate(BaseModel):
+    url: HttpUrl
 
 class SiteCreated(BaseModel):
     url: str
     total: int
-
 
 class SiteStatus(BaseModel):
     url: str

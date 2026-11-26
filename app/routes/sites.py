@@ -3,16 +3,16 @@ from http import HTTPStatus
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.routes.dependencies import get_site_service
-from app.schemas.site import SiteCreated, SiteStatus
+from app.schemas.site import SiteCreate, SiteCreated, SiteStatus
 from app.services.site_service import SiteAlreadyExistsError, SiteService
 
 router = APIRouter(prefix="/sites", tags=["sites"])
 
 
 @router.post("", status_code=HTTPStatus.CREATED, response_model=SiteCreated)
-def add_site(url: str, service: SiteService = Depends(get_site_service)):
+def add_site(site: SiteCreate, service: SiteService = Depends(get_site_service)):
     try:
-        return service.register(url)
+        return service.register(str(site.url))
     except SiteAlreadyExistsError:
         raise HTTPException(
             status_code=HTTPStatus.CONFLICT,
