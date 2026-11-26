@@ -1,0 +1,7 @@
+[project]
+name = "status-page"
+version = "0.1.0"
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
