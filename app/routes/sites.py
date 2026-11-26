@@ -1,27 +1,25 @@
 from http import HTTPStatus
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
-from app.models.site import Url
+from app.routes.dependencies import get_site_service
+from app.schemas.site import SiteCreated, SiteStatus
+from app.services.site_service import SiteAlreadyExistsError, SiteService
 
-router = APIRouter()
+router = APIRouter(prefix="/sites", tags=["sites"])
 
-database = []
 
-@router.get("/health", status_code=HTTPStatus.OK)
-def get_health():
-    return {"status": "ok"}
-
-@router.post("/sites", status_code=HTTPStatus.CREATED, response_model=Url)
-def add_url(url: str): 
-    if url in database:
-        raise(
-             HTTPException(status_code=HTTPStatus.CONFLICT, detail="Url already exists!")
+@router.post("", status_code=HTTPStatus.CREATED, response_model=SiteCreated)
+def add_site(url: str, service: SiteService = Depends(get_site_service)):
+    try:
+        return service.register(url)
+    except SiteAlreadyExistsError:
+        raise HTTPException(
+            status_code=HTTPStatus.CONFLICT,
+            detail="Url already exists!",
         )
-    
-    database.append(url)
-    return {"url": url, "total": len(database)}
 
-@router.get("/sites/status", status_code=HTTPStatus.OK)
-def get_status():
-    return {"message": "status ok"}
+
+@router.get("/status", response_model=list[SiteStatus])
+def get_status(service: SiteService = Depends(get_site_service)):
+    return service.check_all()

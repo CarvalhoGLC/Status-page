@@ -1,3 +1,16 @@
+# Python
 .venv/
 __pycache__/
+*.pyc
+
+# Ambiente e segredos
 .env
+
+# Testes e ferramentas
+.pytest_cache/
+.ruff_cache/
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
